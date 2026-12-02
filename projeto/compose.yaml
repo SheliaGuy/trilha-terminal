@@ -5,7 +5,7 @@ services:
       - "3000:3000"
     environment:
       DATABASE_URL: postgres://trilha:trilha@db:5432/trilha
-      APP_VERSION: 0.1.0
+      APP_VERSION: 1.0.0
     depends_on:
       db:
         condition: service_healthy

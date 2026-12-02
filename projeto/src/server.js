@@ -5,7 +5,7 @@
 //   PORT          porta HTTP (padrão 3000)
 //   APP_VERSION   versão exibida em /health (padrão "dev")
 //   DATABASE_URL  ex.: postgres://trilha:trilha@db:5432/trilha
-//                 sem ela, a app sobe mas /visitas responde 503.
+//                 sem ela, a app sobe mas /visitas e /notas respondem 503.
 
 const http = require("node:http");
 
@@ -26,6 +26,9 @@ async function ensureSchema() {
   await pool.query(
     "CREATE TABLE IF NOT EXISTS visitas (id SERIAL PRIMARY KEY, criada_em TIMESTAMPTZ DEFAULT now())"
   );
+  await pool.query(
+    "CREATE TABLE IF NOT EXISTS notas (id SERIAL PRIMARY KEY, texto TEXT NOT NULL, criada_em TIMESTAMPTZ DEFAULT now())"
+  );
 }
 
 function send(res, status, body) {
@@ -35,6 +38,13 @@ function send(res, status, body) {
     "content-length": Buffer.byteLength(json),
   });
   res.end(json);
+}
+
+// Lê o corpo inteiro da requisição como texto (UTF-8).
+async function lerCorpo(req) {
+  const partes = [];
+  for await (const parte of req) partes.push(parte);
+  return Buffer.concat(partes).toString("utf8");
 }
 
 async function dbOk() {
@@ -69,7 +79,32 @@ const routes = {
     send(res, 200, { autor: AUTOR, modulos: MODULOS, versao: VERSION });
   },
 
-  // Módulo 08 (Capstone): implemente /notas aqui.
+  "POST /notas": async (req, res) => {
+    if (!pool) return send(res, 503, { erro: "DATABASE_URL não configurada" });
+    let corpo;
+    try {
+      corpo = JSON.parse(await lerCorpo(req));
+    } catch {
+      return send(res, 400, { erro: "JSON inválido" });
+    }
+    const texto = corpo?.texto;
+    if (typeof texto !== "string" || texto.trim() === "") {
+      return send(res, 400, { erro: "campo 'texto' é obrigatório" });
+    }
+    const { rows } = await pool.query(
+      "INSERT INTO notas (texto) VALUES ($1) RETURNING id, texto, criada_em",
+      [texto]
+    );
+    send(res, 201, rows[0]);
+  },
+
+  "GET /notas": async (_req, res) => {
+    if (!pool) return send(res, 503, { erro: "DATABASE_URL não configurada" });
+    const { rows } = await pool.query(
+      "SELECT id, texto, criada_em FROM notas ORDER BY criada_em DESC, id DESC"
+    );
+    send(res, 200, rows);
+  },
 };
 
 const server = http.createServer(async (req, res) => {
