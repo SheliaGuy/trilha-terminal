@@ -10,4 +10,4 @@ Atualizado automaticamente por `./trilha check`. Commite junto com o checkpoint.
 - [x] 05-docker — Docker e Docker Compose — concluído em 2026-11-18
 - [x] 06-k3s — Kubernetes com k3s — concluído em 2026-11-25
 - [x] 07-claude-code — Claude Code: prompt, CLAUDE.md, MCP e skills — concluído em 2026-12-02
-- [ ] 08-capstone — Capstone: entrega ponta a ponta
+- [x] 08-capstone — Capstone: entrega ponta a ponta — concluído em 2026-12-02
