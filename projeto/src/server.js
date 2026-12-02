@@ -12,6 +12,8 @@ const http = require("node:http");
 const PORT = Number(process.env.PORT || 3000);
 const VERSION = process.env.APP_VERSION || "dev";
 const DATABASE_URL = process.env.DATABASE_URL;
+const AUTOR = "sheliaGuy";
+const MODULOS = 9; // módulos da trilha (00 a 08), ver MODULOS em ./trilha
 
 let pool = null;
 if (DATABASE_URL) {
@@ -63,7 +65,10 @@ const routes = {
     send(res, 200, rows[0]);
   },
 
-  // Módulo 07 (Claude Code): implemente GET /sobre aqui.
+  "GET /sobre": async (_req, res) => {
+    send(res, 200, { autor: AUTOR, modulos: MODULOS, versao: VERSION });
+  },
+
   // Módulo 08 (Capstone): implemente /notas aqui.
 };
 
